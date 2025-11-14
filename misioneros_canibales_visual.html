@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misioneros y Caníbales - Versión Visual</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #3483FA;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Lago y orillas - DISEÑO HORIZONTAL */
+        .juego-area {
+            position: relative;
+            margin: 30px 0;
+            display: flex;
+            flex-direction: row;
+            gap: 0;
+            align-items: stretch;
+            min-height: 500px;
+        }
+
+        .orilla {
+            background: #8B4513;
+            border: 3px solid #654321;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 500px;
+            position: relative;
+            width: 25%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .orilla-der {
+            margin-right: 0;
+        }
+
+        .orilla-izq {
+            margin-left: 0;
+        }
+
+        .orilla h2 {
+            color: #3483FA;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* Lago (río) - VERTICAL en el medio, MÁS ANCHO */
+        .lago {
+            background: linear-gradient(180deg, #4682B4 0%, #1E90FF 50%, #4682B4 100%);
+            width: 50%;
+            min-height: 500px;
+            border-radius: 10px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .lago::before {
+            content: '🌊 🌊 🌊 🌊 🌊';
+            position: absolute;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            font-size: 2em;
+            opacity: 0.3;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Balsa - Se mueve horizontalmente */
+        .balsa {
+            position: absolute;
+            width: 120px;
+            height: 180px;
+            background: #8B4513;
+            border: 3px solid #654321;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            flex-direction: column;
+        }
+
+        .balsa.izquierda {
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .balsa.derecha {
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .balsa.izquierda:hover {
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .balsa.derecha:hover {
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .balsa-contenido {
+            display: flex;
+            gap: 5px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            padding: 5px;
+        }
+
+        /* Personajes */
+        .personajes-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-content: flex-start;
+            min-height: 100px;
+            flex: 1;
+        }
+
+        .personaje {
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 3px solid transparent;
+        }
+
+        .personaje:hover {
+            transform: scale(1.2);
+            border-color: #3483FA;
+            background: rgba(52, 131, 250, 0.1);
+        }
+
+        .personaje.en-balsa {
+            transform: scale(0.8);
+            border-color: #FFE600;
+            background: rgba(255, 230, 0, 0.3);
+        }
+
+        .personaje.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Misionero */
+        .misionero {
+            /* Usamos emoji de persona con sombrero */
+        }
+
+        /* Caníbal */
+        .canibal {
+            /* Usamos emoji diferente */
+        }
+
+        /* Controles */
+        .controles {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #F8F9FA;
+            border-radius: 15px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cruzar {
+            background: linear-gradient(135deg, #FFE600 0%, #3483FA 100%);
+            color: #333;
+        }
+
+        .btn-cruzar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 131, 250, 0.4);
+        }
+
+        .btn-cruzar:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-reiniciar {
+            background: #666;
+            color: white;
+        }
+
+        .btn-reiniciar:hover {
+            background: #555;
+        }
+
+        .mensaje {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 40px;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .mensaje.info {
+            background: #E3F2FD;
+            color: #3483FA;
+        }
+
+        .mensaje.error {
+            background: #FFEBEE;
+            color: #FF1744;
+        }
+
+        .mensaje.exito {
+            background: #E8F5E9;
+            color: #00C853;
+        }
+
+        .instrucciones {
+            background: #FFF3E0;
+            border-left: 4px solid #FFE600;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .instrucciones h4 {
+            color: #3483FA;
+            margin-bottom: 10px;
+        }
+
+        .contador-balsa {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .balsa-vacia {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Modal de derrota/victoria */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.activo {
+            display: flex;
+        }
+
+        .modal-contenido {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: aparecer 0.3s ease;
+        }
+
+        @keyframes aparecer {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-contenido h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .modal-contenido.derrota h2 {
+            color: #FF1744;
+        }
+
+        .modal-contenido.victoria h2 {
+            color: #00C853;
+        }
+
+        .modal-contenido p {
+            font-size: 1.3em;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .modal-contenido .emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .btn-modal {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #FFE600 0%, #3483FA 100%);
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .btn-modal:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 131, 250, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Misioneros y Caníbales</h1>
+        <div class="subtitle">Versión Visual Interactiva</div>
+
+        <!-- Instrucciones -->
+        <div class="instrucciones">
+            <h4>📋 Cómo jugar:</h4>
+            <p><strong>1.</strong> Haz clic en los personajes para subirlos a la balsa (máximo 2 personas)</p>
+            <p><strong>2.</strong> Haz clic en la balsa o en el botón "Cruzar" para moverla al otro lado</p>
+            <p><strong>3.</strong> Los personajes bajan automáticamente al llegar a la orilla</p>
+            <p><strong>⚠️ Regla importante:</strong> Los caníbales NO pueden superar a los misioneros en ninguna orilla</p>
+            <p><strong>📌 Importante:</strong> La balsa siempre debe llevar al menos un misionero o un caníbal (no puede cruzar vacía)</p>
+        </div>
+
+        <!-- Juego -->
+        <div class="juego-area">
+            <!-- Orilla Izquierda -->
+            <div class="orilla orilla-izq">
+                <h2>🏝️ Orilla Izquierda</h2>
+                <div class="personajes-container" id="personajesIzq">
+                    <!-- Los personajes se agregarán aquí con JavaScript -->
+                </div>
+            </div>
+
+            <!-- Lago con Balsa -->
+            <div class="lago" id="lago">
+                <div class="balsa izquierda" id="balsa" onclick="cruzar()">
+                    <div class="balsa-contenido" id="balsaContenido">
+                        <div class="balsa-vacia">🚤 Balsa vacía</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orilla Derecha -->
+            <div class="orilla orilla-der">
+                <h2>🏝️ Orilla Derecha</h2>
+                <div class="personajes-container" id="personajesDer">
+                    <!-- Los personajes se agregarán aquí con JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Controles -->
+        <div class="controles">
+            <div class="contador-balsa" id="contadorBalsa">
+                Personas en la balsa: <strong id="numBalsa">0</strong> / 2
+            </div>
+            <button class="btn btn-cruzar" id="btnCruzar" onclick="cruzar()" disabled>
+                🚤 CRUZAR AL OTRO LADO
+            </button>
+            <button class="btn btn-reiniciar" onclick="reiniciar()">
+                🔄 Reiniciar Juego
+            </button>
+        </div>
+
+        <div class="mensaje info" id="mensaje"></div>
+    </div>
+
+    <!-- Modal de Derrota/Victoria -->
+    <div class="modal" id="modal">
+        <div class="modal-contenido" id="modalContenido">
+            <div class="emoji" id="modalEmoji">😱</div>
+            <h2 id="modalTitulo">¡Perdiste!</h2>
+            <p id="modalMensaje">Los caníbales superaron a los misioneros. ¡Se los comieron!</p>
+            <button class="btn-modal" onclick="cerrarModal()">Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // VARIABLES DEL JUEGO
+        // ============================================
+        
+        let estado = {
+            izq: {
+                misioneros: 3,
+                canibales: 3
+            },
+            der: {
+                misioneros: 0,
+                canibales: 0
+            },
+            balsa: {
+                lado: 'izq', // 'izq' o 'der'
+                misioneros: 0,
+                canibales: 0
+            }
+        };
+
+        // ============================================
+        // CREAR PERSONAJES VISUALES
+        // ============================================
+        
+        function crearPersonaje(tipo, orilla, indice) {
+            const personaje = document.createElement('div');
+            personaje.className = `personaje ${tipo}`;
+            
+            // Usar emojis diferentes para misioneros y caníbales
+            // Alternar entre hombres y mujeres para los misioneros
+            if (tipo === 'misionero') {
+                // Alternar entre hombre y mujer misioneros
+                const emojisMisioneros = ['👨‍🦱', '👩‍🦱', '👨', '👩'];
+                personaje.textContent = emojisMisioneros[indice % emojisMisioneros.length];
+                personaje.title = 'Misionero/a - Haz clic para subir a la balsa';
+            } else {
+                personaje.textContent = '👹'; // Caníbal
+                personaje.title = 'Caníbal - Haz clic para subir a la balsa';
+            }
+            
+            personaje.onclick = () => subirABalsa(tipo, orilla);
+            
+            return personaje;
+        }
+
+        function actualizarPersonajes() {
+            // Limpiar contenedores
+            document.getElementById('personajesIzq').innerHTML = '';
+            document.getElementById('personajesDer').innerHTML = '';
+            
+            // Contador global para alternar emojis de misioneros
+            let contadorMisioneros = 0;
+            
+            // Crear misioneros izquierda
+            for (let i = 0; i < estado.izq.misioneros; i++) {
+                const personaje = crearPersonaje('misionero', 'izq', contadorMisioneros);
+                document.getElementById('personajesIzq').appendChild(personaje);
+                contadorMisioneros++;
+            }
+            
+            // Crear caníbales izquierda
+            for (let i = 0; i < estado.izq.canibales; i++) {
+                const personaje = crearPersonaje('canibal', 'izq', i);
+                document.getElementById('personajesIzq').appendChild(personaje);
+            }
+            
+            // Crear misioneros derecha
+            for (let i = 0; i < estado.der.misioneros; i++) {
+                const personaje = crearPersonaje('misionero', 'der', contadorMisioneros);
+                document.getElementById('personajesDer').appendChild(personaje);
+                contadorMisioneros++;
+            }
+            
+            // Crear caníbales derecha
+            for (let i = 0; i < estado.der.canibales; i++) {
+                const personaje = crearPersonaje('canibal', 'der', i);
+                document.getElementById('personajesDer').appendChild(personaje);
+            }
+        }
+
+        // ============================================
+        // SUBIR A LA BALSA
+        // ============================================
+        
+        function subirABalsa(tipo, orilla) {
+            // Verificar que la balsa esté en la orilla correcta
+            if (estado.balsa.lado !== orilla) {
+                mostrarMensaje('⚠️ La balsa no está en esta orilla.', 'error');
+                return;
+            }
+            
+            // Verificar capacidad de la balsa
+            const totalEnBalsa = estado.balsa.misioneros + estado.balsa.canibales;
+            if (totalEnBalsa >= 2) {
+                mostrarMensaje('⚠️ La balsa solo puede llevar 2 personas.', 'error');
+                return;
+            }
+            
+            // Verificar que haya personas disponibles
+            if (orilla === 'izq') {
+                if (tipo === 'misionero' && estado.izq.misioneros === 0) return;
+                if (tipo === 'canibal' && estado.izq.canibales === 0) return;
+                
+                // Mover a la balsa
+                if (tipo === 'misionero') {
+                    estado.izq.misioneros--;
+                    estado.balsa.misioneros++;
+                } else {
+                    estado.izq.canibales--;
+                    estado.balsa.canibales++;
+                }
+            } else {
+                if (tipo === 'misionero' && estado.der.misioneros === 0) return;
+                if (tipo === 'canibal' && estado.der.canibales === 0) return;
+                
+                // Mover a la balsa
+                if (tipo === 'misionero') {
+                    estado.der.misioneros--;
+                    estado.balsa.misioneros++;
+                } else {
+                    estado.der.canibales--;
+                    estado.balsa.canibales++;
+                }
+            }
+            
+            actualizarBalsa();
+            actualizarPersonajes();
+            actualizarControles();
+        }
+
+        // ============================================
+        // BAJAR DE LA BALSA
+        // ============================================
+        
+        function bajarDeBalsa(tipo) {
+            if (tipo === 'misionero' && estado.balsa.misioneros === 0) return;
+            if (tipo === 'canibal' && estado.balsa.canibales === 0) return;
+            
+            const orilla = estado.balsa.lado;
+            
+            // Mover de la balsa a la orilla
+            if (tipo === 'misionero') {
+                estado.balsa.misioneros--;
+                if (orilla === 'izq') {
+                    estado.izq.misioneros++;
+                } else {
+                    estado.der.misioneros++;
+                }
+            } else {
+                estado.balsa.canibales--;
+                if (orilla === 'izq') {
+                    estado.izq.canibales++;
+                } else {
+                    estado.der.canibales++;
+                }
+            }
+            
+            actualizarBalsa();
+            actualizarPersonajes();
+            actualizarControles();
+        }
+
+        // ============================================
+        // ACTUALIZAR BALSA VISUAL
+        // ============================================
+        
+        function actualizarBalsa() {
+            const balsa = document.getElementById('balsa');
+            const balsaContenido = document.getElementById('balsaContenido');
+            
+            // Mover balsa visualmente (ahora horizontalmente)
+            if (estado.balsa.lado === 'izq') {
+                balsa.className = 'balsa izquierda';
+            } else {
+                balsa.className = 'balsa derecha';
+            }
+            
+            // Mostrar contenido de la balsa
+            balsaContenido.innerHTML = '';
+            const total = estado.balsa.misioneros + estado.balsa.canibales;
+            
+            if (total === 0) {
+                balsaContenido.innerHTML = '<div class="balsa-vacia">🚤 Balsa vacía</div>';
+            } else {
+                // Mostrar misioneros en balsa (más pequeños, alternando hombres y mujeres)
+                const emojisMisioneros = ['👨‍🦱', '👩‍🦱', '👨', '👩'];
+                for (let i = 0; i < estado.balsa.misioneros; i++) {
+                    const personaje = document.createElement('div');
+                    personaje.textContent = emojisMisioneros[i % emojisMisioneros.length];
+                    personaje.className = 'personaje en-balsa';
+                    personaje.style.fontSize = '1.5em';
+                    personaje.onclick = (e) => {
+                        e.stopPropagation();
+                        bajarDeBalsa('misionero');
+                    };
+                    personaje.title = 'Haz clic para bajar (bajan automáticamente al cruzar)';
+                    balsaContenido.appendChild(personaje);
+                }
+                
+                // Mostrar caníbales en balsa (más pequeños)
+                for (let i = 0; i < estado.balsa.canibales; i++) {
+                    const personaje = document.createElement('div');
+                    personaje.textContent = '👹';
+                    personaje.className = 'personaje en-balsa';
+                    personaje.style.fontSize = '1.5em';
+                    personaje.onclick = (e) => {
+                        e.stopPropagation();
+                        bajarDeBalsa('canibal');
+                    };
+                    personaje.title = 'Haz clic para bajar (bajan automáticamente al cruzar)';
+                    balsaContenido.appendChild(personaje);
+                }
+            }
+            
+            // Actualizar contador
+            document.getElementById('numBalsa').textContent = total;
+        }
+
+        // ============================================
+        // ACTUALIZAR CONTROLES
+        // ============================================
+        
+        function actualizarControles() {
+            const totalEnBalsa = estado.balsa.misioneros + estado.balsa.canibales;
+            const btnCruzar = document.getElementById('btnCruzar');
+            
+            // Habilitar botón solo si hay al menos 1 persona en la balsa
+            if (totalEnBalsa > 0) {
+                btnCruzar.disabled = false;
+            } else {
+                btnCruzar.disabled = true;
+            }
+        }
+
+        // ============================================
+        // CRUZAR EL RÍO
+        // ============================================
+        
+        function cruzar() {
+            const totalEnBalsa = estado.balsa.misioneros + estado.balsa.canibales;
+            
+            if (totalEnBalsa === 0) {
+                mostrarMensaje('⚠️ Debes subir al menos una persona a la balsa.', 'error');
+                return;
+            }
+            
+            // Mover la balsa al otro lado
+            if (estado.balsa.lado === 'izq') {
+                estado.balsa.lado = 'der';
+            } else {
+                estado.balsa.lado = 'izq';
+            }
+            
+            // Actualizar balsa visualmente
+            actualizarBalsa();
+            
+            // Bajar automáticamente todos los personajes después de un pequeño delay
+            setTimeout(() => {
+                bajarTodosAutomaticamente();
+            }, 600); // Esperar a que termine la animación de la balsa
+        }
+
+        // ============================================
+        // BAJAR TODOS AUTOMÁTICAMENTE
+        // ============================================
+        
+        function bajarTodosAutomaticamente() {
+            const orilla = estado.balsa.lado;
+            let bajaron = false;
+            
+            // Bajar todos los misioneros
+            while (estado.balsa.misioneros > 0) {
+                if (orilla === 'izq') {
+                    estado.izq.misioneros++;
+                } else {
+                    estado.der.misioneros++;
+                }
+                estado.balsa.misioneros--;
+                bajaron = true;
+            }
+            
+            // Bajar todos los caníbales
+            while (estado.balsa.canibales > 0) {
+                if (orilla === 'izq') {
+                    estado.izq.canibales++;
+                } else {
+                    estado.der.canibales++;
+                }
+                estado.balsa.canibales--;
+                bajaron = true;
+            }
+            
+            if (bajaron) {
+                actualizarBalsa();
+                actualizarPersonajes();
+                actualizarControles();
+                mostrarMensaje('✅ Todos bajaron automáticamente de la balsa.', 'info');
+                
+                // Validar reglas después de bajar
+                validarReglas();
+            }
+        }
+
+        // ============================================
+        // VALIDAR REGLAS (cuando alguien baja)
+        // ============================================
+        
+        function validarReglas() {
+            // Validar orilla izquierda
+            if (estado.izq.misioneros > 0 && estado.izq.canibales > estado.izq.misioneros) {
+                mostrarModalDerrota('orilla izquierda');
+                return false;
+            }
+            
+            // Validar orilla derecha
+            if (estado.der.misioneros > 0 && estado.der.canibales > estado.der.misioneros) {
+                mostrarModalDerrota('orilla derecha');
+                return false;
+            }
+            
+            // Verificar victoria
+            if (estado.der.misioneros === 3 && estado.der.canibales === 3 && 
+                estado.izq.misioneros === 0 && estado.izq.canibales === 0 &&
+                estado.balsa.misioneros === 0 && estado.balsa.canibales === 0) {
+                mostrarModalVictoria();
+                return false;
+            }
+            
+            return true;
+        }
+
+        // ============================================
+        // MOSTRAR MODAL DE DERROTA
+        // ============================================
+        
+        function mostrarModalDerrota(orilla) {
+            const modal = document.getElementById('modal');
+            const modalContenido = document.getElementById('modalContenido');
+            const modalEmoji = document.getElementById('modalEmoji');
+            const modalTitulo = document.getElementById('modalTitulo');
+            const modalMensaje = document.getElementById('modalMensaje');
+            
+            modalContenido.className = 'modal-contenido derrota';
+            modalEmoji.textContent = '😱';
+            modalTitulo.textContent = '¡Perdiste!';
+            modalMensaje.innerHTML = `Los caníbales superaron a los misioneros en la <strong>${orilla}</strong>.<br><br>¡Se los comieron! 🍽️`;
+            
+            modal.classList.add('activo');
+        }
+
+        // ============================================
+        // MOSTRAR MODAL DE VICTORIA
+        // ============================================
+        
+        function mostrarModalVictoria() {
+            const modal = document.getElementById('modal');
+            const modalContenido = document.getElementById('modalContenido');
+            const modalEmoji = document.getElementById('modalEmoji');
+            const modalTitulo = document.getElementById('modalTitulo');
+            const modalMensaje = document.getElementById('modalMensaje');
+            
+            modalContenido.className = 'modal-contenido victoria';
+            modalEmoji.textContent = '🎉';
+            modalTitulo.textContent = '¡Felicidades!';
+            modalMensaje.innerHTML = '¡Ganaste!<br><br>Lograste llevar a todos al otro lado de forma segura. 🏆';
+            
+            modal.classList.add('activo');
+        }
+
+        // ============================================
+        // CERRAR MODAL
+        // ============================================
+        
+        function cerrarModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('activo');
+            reiniciar();
+        }
+
+        // Modificar bajarDeBalsa para validar después de bajar
+        const bajarDeBalsaOriginal = bajarDeBalsa;
+        bajarDeBalsa = function(tipo) {
+            bajarDeBalsaOriginal(tipo);
+            validarReglas();
+        };
+
+        // ============================================
+        // MOSTRAR MENSAJES
+        // ============================================
+        
+        function mostrarMensaje(texto, tipo) {
+            const mensaje = document.getElementById('mensaje');
+            mensaje.textContent = texto;
+            mensaje.className = `mensaje ${tipo}`;
+            
+            if (tipo !== 'error') {
+                setTimeout(() => {
+                    mensaje.textContent = '';
+                    mensaje.className = 'mensaje info';
+                }, 3000);
+            }
+        }
+
+        // ============================================
+        // REINICIAR JUEGO
+        // ============================================
+        
+        function reiniciar() {
+            estado = {
+                izq: {
+                    misioneros: 3,
+                    canibales: 3
+                },
+                der: {
+                    misioneros: 0,
+                    canibales: 0
+                },
+                balsa: {
+                    lado: 'izq',
+                    misioneros: 0,
+                    canibales: 0
+                }
+            };
+            
+            actualizarBalsa();
+            actualizarPersonajes();
+            actualizarControles();
+            mostrarMensaje('🔄 Juego reiniciado. ¡Buena suerte!', 'info');
+        }
+
+        // ============================================
+        // INICIALIZAR
+        // ============================================
+        
+        window.onload = function() {
+            actualizarBalsa();
+            actualizarPersonajes();
+            actualizarControles();
+            mostrarMensaje('👆 Haz clic en los personajes para subirlos a la balsa', 'info');
+        };
+    </script>
+</body>
+</html>
+
